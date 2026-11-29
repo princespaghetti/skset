@@ -4,6 +4,38 @@
 
 Follows the [Agent Skills open standard](https://agentskills.io/specification).
 
+> [!IMPORTANT]
+> **skset is no longer maintained, and this repository is archived.** Its functionality is now covered by the tools below. The existing release and Homebrew cask still work, but they will not get updates.
+
+## Why skset existed, and where things are now
+
+When agent skills first appeared, every coding tool read them from a different directory: `~/.claude/skills`, `~/.codex/skills`, `.github/skills`, `~/.cursor/skills`, and so on. Nothing installed a skill once and placed it where each tool expected it. If you used more than one agent, you copied folders around by hand and they drifted apart.
+
+skset filled that gap. It gave you a single library at `~/.skset/library`, a list of where each tool looks, groups for pushing a set of skills together, validation against the spec, and `fetch` for pulling skills from GitHub.
+
+That gap has since closed:
+
+- **Agents converged on shared paths.** Many tools now read `.agents/skills` or each other's legacy directories, so there is less to fan out.
+- **[`gh skill`](https://cli.github.com/manual/gh_skill)** (GitHub CLI v2.90.0+, in preview) installs skills from any GitHub repository into the right directory for a given agent. It supports version pinning, and it will be installed already for most people.
+- **[`npx skills`](https://vercel.com/docs/agent-resources/skills)** (Vercel's `skills` CLI) installs from GitHub, other git hosts, or local paths into many agents at once. It supports project and global scope, and has `list`, `update`, and `remove`.
+- **Plugins** now bundle a set of skills that installs, updates and uninstalls as one unit, which is most of what skset's groups did.
+
+Both CLIs are actively maintained and now cover what skset was built to do, so this felt like the right time to wrap it up.
+
+### Migrating
+
+| skset | `gh skill` | `npx skills` |
+| --- | --- | --- |
+| `skset fetch gh:anthropics/skills/skills/pdf` | `gh skill install anthropics/skills pdf` | `npx skills add anthropics/skills --skill pdf` |
+| `skset push my-skill --target claude-code` | `gh skill install <repo> my-skill --agent claude-code` | `npx skills add <repo> --skill my-skill -a claude-code` |
+| `skset push --all` (global) | — | `npx skills add <repo> -g` |
+| `skset inventory` | — | `npx skills list` |
+| Groups (`skset push --group work`) | Package the group as a plugin, or keep it in a repository of your own and install from it | Same |
+
+Skills you already pushed stay where they are, because skset only copied files. To stop using skset, run `brew uninstall skset` and optionally `rm -rf ~/.skset`. Before removing the library, move any skills there that exist nowhere else into a git repository.
+
+The rest of this README documents skset as it was.
+
 ## Installation
 
 ```bash

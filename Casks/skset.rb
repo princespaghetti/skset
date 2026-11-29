@@ -3,6 +3,8 @@ cask "skset" do
   desc "LLM Skill Manager CLI"
   homepage "https://github.com/princespaghetti/skset"
 
+  deprecate! date: "2026-11-29", because: :discontinued, replacement_formula: "gh"
+
   on_macos do
     on_arm do
       url "https://github.com/princespaghetti/skset/releases/download/v#{version}/skset-darwin-arm64.tar.gz"
@@ -27,7 +29,11 @@ cask "skset" do
 
   binary "skset"
 
-  postflight do
-    system_command "/usr/bin/xattr", args: ["-dr", "com.apple.quarantine", "#{staged_path}/skset"] if OS.mac?
+  postflight_steps do
+    on_macos do
+      run "/usr/bin/xattr",
+          args:         ["-dr", "com.apple.quarantine", "{{staged_path}}/skset"],
+          must_succeed: false
+    end
   end
 end
