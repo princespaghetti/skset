@@ -1,5 +1,7 @@
 # Release Process
 
+> **This project is archived; no further releases.** Do not push `v*` tags.
+
 ## Creating a New Release
 
 1. **Create and push tag:**
